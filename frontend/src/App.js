@@ -1,142 +1,130 @@
+// src/App.js
 import React, { useState } from "react";
+import "./App.css";
 
-function App() {
-  const [formData, setFormData] = useState({
-    color: "",
-    animal: "",
-    place: ""
+export default function App() {
+  // React state for form answers, loading spinner, error display, and generated image
+  const [answers, setAnswers] = useState({
+    scene: "",
+    mood: "",
+    timeOfDay: "",
+    style: "",
+    details: "",
   });
-
-  const [imageUrl, setImageUrl] = useState(null);
   const [loading, setLoading] = useState(false);
+  const [imageUrl, setImageUrl] = useState(null);
   const [error, setError] = useState(null);
 
+  // Handles form input changes
   const handleChange = (e) => {
-    setFormData({...formData, [e.target.name]: e.target.value});
+    const { name, value } = e.target;
+    setAnswers((prev) => ({ ...prev, [name]: value }));
   };
 
+  // Build prompt string from user inputs
+  const buildPrompt = () => {
+    const { scene, mood, timeOfDay, style, details } = answers;
+    const parts = [];
+
+    if (scene.trim()) parts.push(scene.trim());
+    if (mood.trim()) parts.push(`with a ${mood.trim()} mood`);
+    if (timeOfDay.trim()) parts.push(`during ${timeOfDay.trim()}`);
+    if (style.trim()) parts.push(`in a ${style.trim()} style`);
+    if (details.trim()) parts.push(`featuring ${details.trim()}`);
+
+    const prompt = parts.join(", ");
+    return prompt.length > 0 ? prompt + "." : "";
+  };
+
+  // Called when user clicks "Generate Intelligence Image"
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setLoading(true);
     setError(null);
     setImageUrl(null);
+    setLoading(true);
+
+    const prompt = buildPrompt();
+    console.log("🧠 Final Prompt:", prompt);
+
+    // Prevent sending empty prompts to backend
+    if (!prompt || prompt.trim() === "," || prompt.trim() === ",,") {
+      setError("Prompt cannot be empty.");
+      setLoading(false);
+      return;
+    }
 
     try {
       const response = await fetch("http://localhost:5000/generate-image", {
         method: "POST",
-        headers: {"Content-Type": "application/json"},
-        body: JSON.stringify(formData),
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ prompt }),
       });
 
-      if (!response.ok) throw new Error("Failed to generate image");
+      if (!response.ok) throw new Error("Server error: " + response.statusText);
 
       const data = await response.json();
-      setImageUrl("http://localhost:5000" + data.image_url);
+      if (data.image_url) {
+        // Prepend server address to image path
+        setImageUrl("http://localhost:5000" + data.image_url);
+      } else if (data.image_base64) {
+        setImageUrl("data:image/png;base64," + data.image_base64);
+      } else {
+        throw new Error("No image returned");
+      }
     } catch (err) {
-      setError(err.message);
+      setError(err.message || "Unexpected error occurred");
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div style={{
-      backgroundColor: "#121212",
-      color: "#eee",
-      minHeight: "100vh",
-      padding: "30px",
-      fontFamily: "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif"
-    }}>
-      <h1 style={{color: "#bb86fc", marginBottom: "20px"}}>Survey Image Generator</h1>
+    <div className="container">
+      <h1 className="title">GhostMachine Lab</h1>
+      <p className="subtitle">AI Scene Generator</p>
 
-      <form onSubmit={handleSubmit} style={{
-        display: "flex",
-        flexDirection: "column",
-        maxWidth: "400px",
-        gap: "15px"
-      }}>
-        <input
-          type="text"
-          name="color"
-          placeholder="Color"
-          value={formData.color}
-          onChange={handleChange}
-          required
-          style={{
-            padding: "10px",
-            borderRadius: "5px",
-            border: "1px solid #333",
-            backgroundColor: "#1f1f1f",
-            color: "#eee",
-          }}
-        />
-        <input
-          type="text"
-          name="animal"
-          placeholder="Animal"
-          value={formData.animal}
-          onChange={handleChange}
-          required
-          style={{
-            padding: "10px",
-            borderRadius: "5px",
-            border: "1px solid #333",
-            backgroundColor: "#1f1f1f",
-            color: "#eee",
-          }}
-        />
-        <input
-          type="text"
-          name="place"
-          placeholder="Place"
-          value={formData.place}
-          onChange={handleChange}
-          required
-          style={{
-            padding: "10px",
-            borderRadius: "5px",
-            border: "1px solid #333",
-            backgroundColor: "#1f1f1f",
-            color: "#eee",
-          }}
-        />
-        <button
-          type="submit"
-          disabled={loading}
-          style={{
-            padding: "12px",
-            borderRadius: "5px",
-            border: "none",
-            backgroundColor: "#bb86fc",
-            color: "#121212",
-            fontWeight: "bold",
-            cursor: loading ? "not-allowed" : "pointer"
-          }}
-        >
-          {loading ? "Generating..." : "Generate Image"}
+      {/* Survey form inputs */}
+      <form onSubmit={handleSubmit} className="form">
+        {[
+          { label: "Describe the environment:", name: "scene", placeholder: "e.g., desert bunker" },
+          { label: "Mood or emotion:", name: "mood", placeholder: "e.g., tense, silent" },
+          { label: "Time of day:", name: "timeOfDay", placeholder: "e.g., dawn, dusk" },
+          { label: "Art style:", name: "style", placeholder: "e.g., infrared, blueprint" },
+          { label: "Specific items:", name: "details", placeholder: "e.g., drone, broken console" },
+        ].map(({ label, name, placeholder }) => (
+          <label key={name} className="label">
+            {label}
+            <input
+              type="text"
+              name={name}
+              value={answers[name]}
+              onChange={handleChange}
+              placeholder={placeholder}
+              className="input"
+              required
+            />
+          </label>
+        ))}
+
+        <button type="submit" className="button" disabled={loading}>
+          {loading ? "Processing..." : "Generate Intelligence Image"}
         </button>
       </form>
 
-      {error && <p style={{color: "#cf6679", marginTop: "20px"}}>{error}</p>}
+      {error && <p className="error">Error: {error}</p>}
 
+      {/* If image URL is received from backend, render image */}
       {imageUrl && (
-        <div style={{marginTop: "30px"}}>
-          <h2>Generated Image:</h2>
+        <div className="image-container">
           <img
             src={imageUrl}
-            alt="Survey result"
-            style={{
-              maxWidth: "100%",
-              borderRadius: "8px",
-              border: "2px solid #bb86fc",
-              marginTop: "10px"
-            }}
+            alt="AI generated scene"
+            className="image"
+            crossOrigin="anonymous"
+            onError={() => console.log("Image failed to load", imageUrl)}
           />
         </div>
       )}
     </div>
   );
 }
-
-export default App;
-

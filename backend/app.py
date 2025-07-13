@@ -1,29 +1,34 @@
-from flask_cors import CORS
+# backend/app.py
+
 from flask import Flask, request, jsonify, send_from_directory
-import csv
-import requests
-import base64
-import os
+from flask_cors import CORS
+import os, re, base64, csv, requests
 
 app = Flask(__name__)
 CORS(app)
 
-# Create folder to save images
-if not os.path.exists('generated_images'):
-    os.makedirs('generated_images')
+# Image output directory
+IMAGE_FOLDER = "generated_images"
+os.makedirs(IMAGE_FOLDER, exist_ok=True)
 
-# API to handle form input and generate image
-@app.route('/generate-image', methods=['POST'])
+# Sanitize filenames to be filesystem-safe
+def safe_filename(text):
+    clean = re.sub(r'[^a-zA-Z0-9_-]', '_', text.strip())
+    return clean[:50] or "image"
+
+@app.route("/generate-image", methods=["POST"])
 def generate_image():
-    data = request.json
-    color = data.get('color', '')
-    animal = data.get('animal', '')
-    place = data.get('place', '')
+    # Get JSON payload from frontend
+    data = request.get_json()
+    prompt = data.get("prompt", "").strip()
 
-    prompt = f"A photo of a {color} {animal} at the {place}"
+    if not prompt:
+        return jsonify({"error": "Missing or empty prompt"}), 400
 
-    # Call Stable Diffusion
-    sd_api_url = "http://127.0.0.1:7860/sdapi/v1/txt2img"
+    print("📡 Prompt received:", prompt)
+
+    # Payload for Stable Diffusion API (WebUI must be running locally)
+    sd_url = "http://127.0.0.1:7860/sdapi/v1/txt2img"
     payload = {
         "prompt": prompt,
         "steps": 20,
@@ -32,31 +37,48 @@ def generate_image():
         "height": 512,
         "sampler_index": "Euler"
     }
-    response = requests.post(sd_api_url, json=payload)
-    if response.status_code != 200:
-        return jsonify({"error": "Failed to generate image"}), 500
 
-    result = response.json()
-    img_base64 = result['images'][0]
+    try:
+        # Send request to Stable Diffusion
+        response = requests.post(sd_url, json=payload)
+        response.raise_for_status()
+        result = response.json()
+        image_base64 = result["images"][0]
+    except Exception as e:
+        print("❌ Error generating image:", str(e))
+        return jsonify({"error": f"SD API error: {str(e)}"}), 500
 
-    # Decode and save image
-    img_data = base64.b64decode(img_base64.split(",", 1)[-1])
-    filename = f"sd_{color}_{animal}_{place}.png"
-    filepath = os.path.join('generated_images', filename)
-    with open(filepath, 'wb') as f:
-        f.write(img_data)
+    # Remove "data:image/png;base64," prefix if present
+    if image_base64.startswith("data:image"):
+        image_base64 = image_base64.split(",", 1)[1]
 
-    # Save responses to CSV
-    with open('survey_responses.csv', 'a', newline='') as csvfile:
-        writer = csv.writer(csvfile)
-        writer.writerow([color, animal, place])
+    # Generate filename
+    filename = f"sd_{safe_filename(prompt)}.png"
+    filepath = os.path.join(IMAGE_FOLDER, filename)
 
+    # Decode and save image file
+    try:
+        with open(filepath, "wb") as f:
+            f.write(base64.b64decode(image_base64))
+    except Exception as e:
+        print("❌ Error saving image file:", str(e))
+        return jsonify({"error": "Failed to save image"}), 500
+
+    # Log prompt to CSV
+    with open("survey_log.csv", "a", newline="") as log:
+        writer = csv.writer(log)
+        writer.writerow([prompt])
+
+    print("✅ Image saved as:", filename)
+
+    # Return the URL path to frontend
     return jsonify({"image_url": f"/generated_images/{filename}"}), 200
 
-# Serve the image back to React frontend
-@app.route('/generated_images/<filename>')
+# Route for frontend to access generated image
+@app.route("/generated_images/<path:filename>")
 def serve_image(filename):
-    return send_from_directory('generated_images', filename)
+    return send_from_directory(IMAGE_FOLDER, filename)
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     app.run(debug=True)
+                

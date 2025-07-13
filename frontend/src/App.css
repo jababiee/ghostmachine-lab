@@ -1,32 +1,99 @@
-/* /Users/8osd_dfp2/my-survey-app/frontend/src/App.css */
+/* Place your CSS styles here. For example: */
 
-.App {
-  background-color: #000;
-  color: #fff;
-  min-height: 100vh;
+/* src/App.css */
+body {
+  background-color: #0a0f1e;
+  font-family: 'Courier New', Courier, monospace;
+  color: #e0e0e0;
+  margin: 0;
+  padding: 0;
+}
+
+.container {
+  max-width: 520px;
+  margin: 2rem auto;
+  padding: 2rem;
+  background: #12192f;
+  border-radius: 12px;
+  box-shadow: 0 0 20px rgba(0, 255, 255, 0.1);
+}
+
+.title {
+  text-align: center;
+  font-size: 2.2rem;
+  color: #00ffff;
+  font-weight: bold;
+}
+
+.subtitle {
+  text-align: center;
+  font-size: 1rem;
+  color: #ccc;
+  margin-bottom: 2rem;
+}
+
+.form {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  font-family: sans-serif;
+  gap: 1rem;
 }
 
-form {
+.label {
+  font-weight: 600;
+  font-size: 1rem;
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  width: 300px;
 }
 
-input, button {
-  padding: 10px;
-  border: none;
-  border-radius: 4px;
+.input {
+  padding: 0.6rem;
+  font-size: 1rem;
+  border-radius: 6px;
+  border: 1.5px solid #00ffff;
+  background-color: #1b2338;
+  color: #e0e0e0;
+  outline: none;
 }
 
-button {
-  background-color: #fff;
+.input:focus {
+  border-color: #ffaa00;
+}
+
+.button {
+  margin-top: 1.5rem;
+  background-color: #ffaa00;
   color: #000;
+  border: none;
+  padding: 0.75rem;
+  border-radius: 8px;
+  font-weight: 700;
+  font-size: 1.1rem;
   cursor: pointer;
+  transition: background-color 0.3s;
 }
 
+.button:hover:not(:disabled) {
+  background-color: #ffcc00;
+}
+
+.button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.error {
+  margin-top: 12px;
+  color: red;
+  font-weight: bold;
+}
+
+.image-container {
+  margin-top: 20px;
+  text-align: center;
+}
+
+.image {
+  max-width: 100%;
+  border-radius: 12px;
+  box-shadow: 0 0 12px rgba(0, 255, 255, 0.25);
+}
