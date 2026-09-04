@@ -1,4 +1,4 @@
-# Ghost Machine Lab
+[Blue and White Modern Artificial Intelligence Presentation.pdf](https://github.com/user-attachments/files/31854609/Blue.and.White.Modern.Artificial.Intelligence.Presentation.pdf)# Ghost Machine Lab
 
 **Secure offline full-stack AI system for prompt-to-image processing and private LLM conversations.**
 
@@ -64,6 +64,13 @@ python chat.py
 ## Context
 
 Built June–August 2025 as part of independent cybersecurity + AI research at Virginia Tech. Designed to demonstrate that useful generative AI workflows can run entirely on-prem for security-restricted environments.
+
+## Presentation
+
+📊 [Live version (Canva)](https://canva.link/h973j7v6gnzsvcu)
+📄 [PDF version](./Ghost_Machine_Lab_Presentation)
+
+Architecture, security design decisions, and a walkthrough of the prompt-to-image + offline chat workflows.
 
 ## Author
 
