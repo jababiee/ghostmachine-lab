@@ -1,4 +1,4 @@
-[Blue and White Modern Artificial Intelligence Presentation.pdf](https://github.com/user-attachments/files/31854609/Blue.and.White.Modern.Artificial.Intelligence.Presentation.pdf)# Ghost Machine Lab
+# Ghost Machine Lab
 
 **Secure offline full-stack AI system for prompt-to-image processing and private LLM conversations.**
 
