@@ -68,7 +68,8 @@ Built June–August 2025 as part of independent cybersecurity + AI research at V
 ## Presentation
 
 📊 [Live version (Canva)](https://canva.link/h973j7v6gnzsvcu)
-📄 [PDF version](./Ghost_Machine_Lab_Presentation)
+📄 [PDF version](./[Ghost_Machine_Lab_Presentation.pdf](https://github.com/user-attachments/files/31854626/Ghost_Machine_Lab_Presentation.pdf)
+)
 
 Architecture, security design decisions, and a walkthrough of the prompt-to-image + offline chat workflows.
 
