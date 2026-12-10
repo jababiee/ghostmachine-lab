@@ -1,8 +1,9 @@
 import { render, screen } from '@testing-library/react';
 import App from './App';
 
-test('renders learn react link', () => {
+test('renders the three Ghost Machine tabs', () => {
   render(<App />);
-  const linkElement = screen.getByText(/learn react/i);
-  expect(linkElement).toBeInTheDocument();
+  expect(screen.getByText(/Scene Generator/i)).toBeInTheDocument();
+  expect(screen.getByText(/Offline Chat/i)).toBeInTheDocument();
+  expect(screen.getByText(/Audit Log/i)).toBeInTheDocument();
 });

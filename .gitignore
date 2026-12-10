@@ -39,3 +39,8 @@ dist/
 .DS_Store
 Thumbs.db
 
+
+# Ghost Machine runtime output (kept local, never committed)
+backend/audit_log.csv
+privateGPT/chat_log.csv
+backend/generated_images/pil_*
